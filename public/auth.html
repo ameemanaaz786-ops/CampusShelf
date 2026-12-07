@@ -1,0 +1,317 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login & Register — Campus Shelf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="max-w-xl w-full mx-auto px-4 py-12">
+    <div class="campus-card p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <h1 class="text-2xl font-extrabold text-[#0F2942]">Welcome to Campus Shelf</h1>
+        <p class="text-sm text-slate-500 mt-1">Sign in with your College Email or Student USN</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-6">
+        <button id="tab-login" type="button" class="py-2 rounded-lg text-sm font-semibold bg-white text-[#0F2942] shadow-sm">Login</button>
+        <button id="tab-register" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-600">Register</button>
+      </div>
+
+      <div id="auth-alert" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">College Email or Student USN *</label>
+          <input id="login-identifier" type="text" required placeholder="e.g. arjun@campushelf.edu or 1CS22CS014"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+          <div class="relative">
+            <input id="login-password" type="password" required placeholder="Enter your password"
+              class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+            <button type="button" onclick="togglePwd('login-password', this)"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-teal-600 hover:text-teal-700">Show</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs">
+          <button id="open-forgot-btn" type="button" class="text-teal-600 hover:underline font-semibold">Forgot Password?</button>
+          <span class="text-slate-400">Demo: arjun@campushelf.edu / Student@123</span>
+        </div>
+
+        <button type="submit" class="btn-navy w-full py-3 rounded-xl font-bold text-sm">Login to Campus Shelf</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+            <input id="reg-name" type="text" required placeholder="e.g. Ananya Sharma"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Student USN *</label>
+            <input id="reg-usn" type="text" required placeholder="e.g. 1CS23CS001"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:ring-2 focus:ring-teal-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">College Email *</label>
+            <input id="reg-email" type="email" required placeholder="you@college.edu"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number (Optional)</label>
+            <input id="reg-phone" type="tel" placeholder="e.g. 9876543210"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Engineering Branch *</label>
+            <select id="reg-branch" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Current Semester *</label>
+            <select id="reg-semester" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
+              <option value="1">1st Semester</option>
+              <option value="2">2nd Semester</option>
+              <option value="3">3rd Semester</option>
+              <option value="4">4th Semester</option>
+              <option value="5">5th Semester</option>
+              <option value="6">6th Semester</option>
+              <option value="7">7th Semester</option>
+              <option value="8">8th Semester</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password (min 6 chars) *</label>
+            <div class="relative">
+              <input id="reg-password" type="password" required minlength="6" placeholder="Create password"
+                class="w-full px-3.5 py-2.5 pr-14 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+              <button type="button" onclick="togglePwd('reg-password', this)"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-teal-600">Show</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password *</label>
+            <div class="relative">
+              <input id="reg-confirm" type="password" required minlength="6" placeholder="Confirm password"
+                class="w-full px-3.5 py-2.5 pr-14 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+              <button type="button" onclick="togglePwd('reg-confirm', this)"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-teal-600">Show</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-teal w-full py-3 rounded-xl font-bold text-sm">Create Student Account</button>
+      </form>
+
+      <!-- Forgot Password Panel -->
+      <div id="forgot-panel" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-[#0F2942]">Reset Your Password</h2>
+          <button id="back-to-login-btn" type="button" class="text-xs font-semibold text-slate-500 hover:underline">&larr; Back to Login</button>
+        </div>
+        <form id="forgot-request-form" class="space-y-3">
+          <label class="block text-xs font-semibold text-slate-700">Enter your College Email or USN</label>
+          <input id="forgot-identifier" type="text" required placeholder="e.g. arjun@campushelf.edu"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          <button type="submit" class="btn-navy w-full py-2.5 rounded-xl font-semibold text-sm">Generate Reset Code</button>
+        </form>
+
+        <form id="reset-submit-form" class="hidden space-y-3 pt-2 border-t border-slate-200">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">6-Digit Reset Code</label>
+            <input id="reset-code" type="text" required placeholder="Enter 6-digit code"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+            <input id="reset-new-pwd" type="password" required minlength="6"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password</label>
+            <input id="reset-confirm-pwd" type="password" required minlength="6"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <button type="submit" class="btn-teal w-full py-2.5 rounded-xl font-semibold text-sm">Reset Password</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    Campushelf.renderNavbar('auth');
+    Campushelf.renderFooter();
+
+    if (Campushelf.getToken()) {
+      window.location.href = '/dashboard.html';
+    }
+
+    const branchSelect = document.getElementById('reg-branch');
+    branchSelect.innerHTML = Campushelf.BRANCHES.map((b) => `<option value="${b}">${b}</option>`).join('');
+
+    function togglePwd(id, btn) {
+      const input = document.getElementById(id);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    const alertBox = document.getElementById('auth-alert');
+    function showAlert(msg, isError = true) {
+      alertBox.textContent = msg;
+      alertBox.className = `mb-4 p-3 rounded-xl text-sm font-medium ${
+        isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-teal-50 text-teal-800 border border-teal-200'
+      }`;
+      alertBox.classList.remove('hidden');
+    }
+
+    const tabLogin = document.getElementById('tab-login');
+    const tabReg = document.getElementById('tab-register');
+    const loginForm = document.getElementById('login-form');
+    const regForm = document.getElementById('register-form');
+    const forgotPanel = document.getElementById('forgot-panel');
+
+    function switchTab(mode) {
+      alertBox.classList.add('hidden');
+      forgotPanel.classList.add('hidden');
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        tabLogin.className = 'py-2 rounded-lg text-sm font-semibold bg-white text-[#0F2942] shadow-sm';
+        tabReg.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600';
+      } else {
+        regForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        tabReg.className = 'py-2 rounded-lg text-sm font-semibold bg-white text-[#0F2942] shadow-sm';
+        tabLogin.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600';
+      }
+    }
+
+    tabLogin.addEventListener('click', () => switchTab('login'));
+    tabReg.addEventListener('click', () => switchTab('register'));
+
+    document.getElementById('open-forgot-btn').addEventListener('click', () => {
+      alertBox.classList.add('hidden');
+      loginForm.classList.add('hidden');
+      regForm.classList.add('hidden');
+      forgotPanel.classList.remove('hidden');
+    });
+
+    document.getElementById('back-to-login-btn').addEventListener('click', () => switchTab('login'));
+
+    function getRedirectTarget(user) {
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get('redirect');
+      if (next && next.startsWith('/')) return next;
+      return user.role === 'admin' ? '/admin.html' : '/dashboard.html';
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const data = await Campushelf.apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            identifier: document.getElementById('login-identifier').value.trim(),
+            password: document.getElementById('login-password').value
+          })
+        });
+        Campushelf.setAuth(data.token, data.user);
+        window.location.href = getRedirectTarget(data.user);
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    });
+
+    regForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pwd = document.getElementById('reg-password').value;
+      const confirm = document.getElementById('reg-confirm').value;
+      if (pwd !== confirm) {
+        return showAlert('Passwords do not match.', true);
+      }
+      try {
+        const data = await Campushelf.apiFetch('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            full_name: document.getElementById('reg-name').value.trim(),
+            usn: document.getElementById('reg-usn').value.trim(),
+            email: document.getElementById('reg-email').value.trim(),
+            phone: document.getElementById('reg-phone').value.trim(),
+            branch: document.getElementById('reg-branch').value,
+            semester: Number(document.getElementById('reg-semester').value),
+            password: pwd,
+            confirm_password: confirm
+          })
+        });
+        Campushelf.setAuth(data.token, data.user);
+        window.location.href = getRedirectTarget(data.user);
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    });
+
+    document.getElementById('forgot-request-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const identifier = document.getElementById('forgot-identifier').value.trim();
+        const data = await Campushelf.apiFetch('/api/auth/forgot-password', {
+          method: 'POST',
+          body: JSON.stringify({ identifier })
+        });
+        showAlert(`${data.message} (Reset Code: ${data.demo_reset_code})`, false);
+        document.getElementById('reset-submit-form').classList.remove('hidden');
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    });
+
+    document.getElementById('reset-submit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const data = await Campushelf.apiFetch('/api/auth/reset-password', {
+          method: 'POST',
+          body: JSON.stringify({
+            identifier: document.getElementById('forgot-identifier').value.trim(),
+            reset_code: document.getElementById('reset-code').value.trim(),
+            new_password: document.getElementById('reset-new-pwd').value,
+            confirm_password: document.getElementById('reset-confirm-pwd').value
+          })
+        });
+        showAlert(data.message, false);
+        setTimeout(() => switchTab('login'), 1200);
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    });
+  </script>
+</body>
+</html>

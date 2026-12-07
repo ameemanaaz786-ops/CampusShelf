@@ -1,0 +1,29 @@
+{
+  "name": "campushelf",
+  "version": "1.0.0",
+  "description": "Campushelf - A Peer-to-Peer Engineering Academic Asset & Gear Exchange Platform",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "init-db": "node db/init.js",
+    "seed": "node db/seed.js",
+    "test": "node tests/e2e.test.js"
+  },
+  "keywords": [
+    "campushelf",
+    "engineering",
+    "marketplace",
+    "sqlite",
+    "express"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}

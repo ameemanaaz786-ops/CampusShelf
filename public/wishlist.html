@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Wishlist — Campus Shelf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942]">Saved Wishlist</h1>
+        <p class="text-sm text-slate-500">Items you saved for later review or reservation.</p>
+      </div>
+      <a href="/explore.html" class="btn-navy px-4 py-2.5 rounded-xl text-xs font-bold">Explore Marketplace</a>
+    </div>
+
+    <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="col-span-full py-12 text-center text-sm text-slate-500">Loading saved items...</div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if (!Campushelf.requireLoginRedirect()) throw new Error('Redirecting');
+
+    Campushelf.renderNavbar('wishlist');
+    Campushelf.renderFooter();
+
+    async function loadWishlist() {
+      const grid = document.getElementById('wishlist-grid');
+      try {
+        const data = await Campushelf.apiFetch('/api/wishlist');
+        const items = data.items || [];
+        if (items.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+              <h3 class="font-bold text-slate-800 mb-1">Your wishlist is empty</h3>
+              <p class="text-sm text-slate-500 mb-4">Click the heart icon on any item to save it here.</p>
+              <a href="/explore.html" class="btn-teal px-5 py-2.5 rounded-xl text-xs font-bold">Browse Items</a>
+            </div>
+          `;
+          return;
+        }
+        grid.innerHTML = '';
+        items.forEach((item) => {
+          grid.appendChild(
+            Campushelf.createItemCard(item, {
+              onWishlistChange: (_id, saved) => {
+                if (!saved) loadWishlist();
+              }
+            })
+          );
+        });
+      } catch (err) {
+        grid.innerHTML = `<div class="col-span-full text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    loadWishlist();
+  </script>
+</body>
+</html>

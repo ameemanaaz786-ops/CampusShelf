@@ -1,0 +1,295 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell or List an Item — Campus Shelf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="max-w-3xl w-full mx-auto px-4 sm:px-6 py-10">
+    <div class="campus-card p-6 sm:p-8">
+      <div class="mb-6">
+        <h1 id="page-title" class="text-2xl font-extrabold text-[#0F2942]">Sell or List an Academic Item</h1>
+        <p class="text-sm text-slate-500 mt-1">Share unused calculators, textbooks, lab coats, or equipment with your campus peers.</p>
+      </div>
+
+      <div id="sell-alert" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+
+      <form id="sell-form" class="space-y-5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Item Name *</label>
+          <input id="item-name" type="text" required placeholder="e.g. Casio fx-991EX Scientific Calculator"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Item Description *</label>
+          <textarea id="item-desc" rows="3" required placeholder="Describe condition, included accessories, edition, or usage history..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+            <select id="item-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Engineering Branch *</label>
+            <select id="item-branch" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Semester *</label>
+            <select id="item-semester" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="1">Sem 1</option>
+              <option value="2">Sem 2</option>
+              <option value="3">Sem 3</option>
+              <option value="4">Sem 4</option>
+              <option value="5">Sem 5</option>
+              <option value="6">Sem 6</option>
+              <option value="7">Sem 7</option>
+              <option value="8">Sem 8</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Item Condition *</label>
+            <select id="item-condition" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="New">New</option>
+              <option value="Like New">Like New</option>
+              <option value="Good">Good</option>
+              <option value="Used">Used</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Listing Type *</label>
+            <select id="item-type" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="For Sale">For Sale</option>
+              <option value="For Rent">For Rent</option>
+              <option value="Free Donation">Free Donation</option>
+              <option value="Exchange">Exchange</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic Pricing / Exchange Fields -->
+        <div id="price-field-wrap">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Expected Price (₹) *</label>
+          <input id="item-price" type="number" min="0" step="1" value="0"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+
+        <div id="rental-field-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Rental Price per Semester (₹) *</label>
+          <input id="item-rental-price" type="number" min="0" step="1" value="0"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+
+        <div id="exchange-field-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Exchange Preference</label>
+          <input id="item-exchange-pref" type="text" placeholder="e.g. Looking for 5th Sem Computer Networks textbook"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Campus Pickup Location *</label>
+            <input id="item-pickup" type="text" required placeholder="e.g. Central Library Entrance / CSE Block"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Information *</label>
+            <input id="item-contact" type="text" required placeholder="Phone number or college email"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Item Images (Up to 5 images, JPG/PNG/WEBP)</label>
+          <input id="item-images" type="file" accept="image/*" multiple
+            class="w-full px-3 py-2 rounded-xl border border-dashed border-slate-300 text-sm bg-slate-50">
+          <div id="image-previews" class="mt-3 flex flex-wrap gap-3"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-100">
+          <button type="submit" id="publish-btn" class="btn-teal px-6 py-3 rounded-xl font-bold text-sm">Publish Listing</button>
+          <button type="button" id="draft-btn" class="btn-navy px-5 py-3 rounded-xl font-semibold text-sm">Save as Draft</button>
+          <a href="/dashboard.html" class="px-5 py-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if (!Campushelf.requireLoginRedirect()) {
+      throw new Error('Redirecting to login');
+    }
+
+    Campushelf.renderNavbar('sell');
+    Campushelf.renderFooter();
+
+    const user = Campushelf.getUser();
+    if (user) {
+      document.getElementById('item-contact').value = user.phone || user.email || '';
+    }
+
+    const branchSel = document.getElementById('item-branch');
+    branchSel.innerHTML = Campushelf.BRANCHES.map((b) => `<option value="${b}">${b}</option>`).join('');
+    if (user && user.branch) branchSel.value = user.branch;
+
+    const typeSel = document.getElementById('item-type');
+    const priceWrap = document.getElementById('price-field-wrap');
+    const rentalWrap = document.getElementById('rental-field-wrap');
+    const exchangeWrap = document.getElementById('exchange-field-wrap');
+
+    function syncListingTypeFields() {
+      const t = typeSel.value;
+      priceWrap.classList.toggle('hidden', t !== 'For Sale');
+      rentalWrap.classList.toggle('hidden', t !== 'For Rent');
+      exchangeWrap.classList.toggle('hidden', t !== 'Exchange');
+    }
+    typeSel.addEventListener('change', syncListingTypeFields);
+
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get('edit');
+    let existingImages = [];
+
+    function renderPreviews() {
+      const container = document.getElementById('image-previews');
+      container.innerHTML = '';
+      existingImages.forEach((url, idx) => {
+        const div = document.createElement('div');
+        div.className = 'relative w-20 h-20 rounded-xl overflow-hidden border border-slate-200';
+        div.innerHTML = `
+          <img src="${Campushelf.escapeHtml(url)}" class="w-full h-full object-cover">
+          <button type="button" class="absolute top-1 right-1 w-5 h-5 bg-red-600 text-white rounded-full text-xs flex items-center justify-center">&times;</button>
+        `;
+        div.querySelector('button').addEventListener('click', () => {
+          existingImages.splice(idx, 1);
+          renderPreviews();
+        });
+        container.appendChild(div);
+      });
+
+      const files = document.getElementById('item-images').files;
+      Array.from(files).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const div = document.createElement('div');
+          div.className = 'w-20 h-20 rounded-xl overflow-hidden border border-teal-300';
+          div.innerHTML = `<img src="${ev.target.result}" class="w-full h-full object-cover">`;
+          container.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('item-images').addEventListener('change', renderPreviews);
+
+    async function initSellPage() {
+      try {
+        const catData = await Campushelf.apiFetch('/api/items/categories');
+        const catSel = document.getElementById('item-category');
+        catSel.innerHTML = (catData.categories || [])
+          .map((c) => `<option value="${Campushelf.escapeHtml(c.name)}">${Campushelf.escapeHtml(c.name)}</option>`)
+          .join('');
+      } catch (_) {}
+
+      if (editId) {
+        document.getElementById('page-title').textContent = 'Edit Academic Listing';
+        document.getElementById('publish-btn').textContent = 'Save Changes';
+        try {
+          const data = await Campushelf.apiFetch(`/api/items/${editId}`);
+          const item = data.item;
+          document.getElementById('item-name').value = item.item_name;
+          document.getElementById('item-desc').value = item.description;
+          document.getElementById('item-category').value = item.category;
+          document.getElementById('item-branch').value = item.branch;
+          document.getElementById('item-semester').value = String(item.semester);
+          document.getElementById('item-condition').value = item.condition;
+          document.getElementById('item-type').value = item.listing_type;
+          document.getElementById('item-price').value = item.price || 0;
+          document.getElementById('item-rental-price').value = item.rental_price || 0;
+          document.getElementById('item-exchange-pref').value = item.exchange_preference || '';
+          document.getElementById('item-pickup').value = item.pickup_location || '';
+          document.getElementById('item-contact').value = item.contact_info || '';
+          existingImages = item.image_urls || [];
+          syncListingTypeFields();
+          renderPreviews();
+        } catch (err) {
+          Campushelf.showToast(err.message, 'error');
+        }
+      }
+    }
+
+    function showSellAlert(msg, isError = true) {
+      const box = document.getElementById('sell-alert');
+      box.textContent = msg;
+      box.className = `mb-4 p-3 rounded-xl text-sm font-medium ${
+        isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-teal-50 text-teal-800 border border-teal-200'
+      }`;
+      box.classList.remove('hidden');
+    }
+
+    async function submitListing(status) {
+      const fd = new FormData();
+      fd.append('item_name', document.getElementById('item-name').value.trim());
+      fd.append('description', document.getElementById('item-desc').value.trim());
+      fd.append('category', document.getElementById('item-category').value);
+      fd.append('branch', document.getElementById('item-branch').value);
+      fd.append('semester', document.getElementById('item-semester').value);
+      fd.append('condition', document.getElementById('item-condition').value);
+      fd.append('listing_type', document.getElementById('item-type').value);
+      fd.append('price', document.getElementById('item-price').value || '0');
+      fd.append('rental_price', document.getElementById('item-rental-price').value || '0');
+      fd.append('exchange_preference', document.getElementById('item-exchange-pref').value.trim());
+      fd.append('pickup_location', document.getElementById('item-pickup').value.trim());
+      fd.append('contact_info', document.getElementById('item-contact').value.trim());
+      fd.append('status', status);
+
+      if (editId) {
+        fd.append('availability_status', status === 'Draft' ? 'Draft' : 'Available');
+        fd.append('existing_images', JSON.stringify(existingImages));
+      }
+
+      const files = document.getElementById('item-images').files;
+      for (const file of files) {
+        fd.append('images', file);
+      }
+
+      try {
+        const url = editId ? `/api/items/${editId}` : '/api/items';
+        const method = editId ? 'PUT' : 'POST';
+        const data = await Campushelf.apiFetch(url, { method, body: fd });
+        showSellAlert(data.message, false);
+        Campushelf.showToast(data.message, 'success');
+        setTimeout(() => {
+          window.location.href = status === 'Draft' ? '/dashboard.html?tab=listings' : `/item.html?id=${data.item.item_id}`;
+        }, 700);
+      } catch (err) {
+        showSellAlert(err.message, true);
+      }
+    }
+
+    document.getElementById('sell-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitListing('Available');
+    });
+
+    document.getElementById('draft-btn').addEventListener('click', () => {
+      submitListing('Draft');
+    });
+
+    initSellPage();
+  </script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Campus Shelf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="bg-[#0F2942] text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs uppercase tracking-wider text-teal-300 font-bold">Administrator Control Panel</span>
+        <h1 class="text-2xl font-extrabold mt-1">Campus Shelf Platform Management</h1>
+      </div>
+      <a href="/explore.html" class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-xl text-xs font-semibold self-start">View Live Marketplace</a>
+    </div>
+
+    <!-- 6 Admin Stats Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Students</div><div id="a-students" class="text-2xl font-extrabold text-[#0F2942] mt-1">0</div></div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Total Listings</div><div id="a-listings" class="text-2xl font-extrabold text-[#0F2942] mt-1">0</div></div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Available</div><div id="a-available" class="text-2xl font-extrabold text-teal-600 mt-1">0</div></div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Reserved</div><div id="a-reserved" class="text-2xl font-extrabold text-amber-600 mt-1">0</div></div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Completed</div><div id="a-completed" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div></div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Pending Reports</div><div id="a-reports" class="text-2xl font-extrabold text-red-600 mt-1">0</div></div>
+    </div>
+
+    <!-- Admin Tabs -->
+    <div class="flex flex-wrap gap-2">
+      <button onclick="switchAdminTab('users')" data-atab="users" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0F2942] text-white">Registered Users</button>
+      <button onclick="switchAdminTab('items')" data-atab="items" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700">Marketplace Listings</button>
+      <button onclick="switchAdminTab('reservations')" data-atab="reservations" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700">Reservations</button>
+      <button onclick="switchAdminTab('reports')" data-atab="reports" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700">Reported Items</button>
+      <button onclick="switchAdminTab('categories')" data-atab="categories" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700">Categories</button>
+      <button onclick="switchAdminTab('activity')" data-atab="activity" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700">Platform Activity</button>
+    </div>
+
+    <div id="admin-panel" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      Loading...
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if (!Campushelf.requireLoginRedirect()) throw new Error('Redirecting');
+    const user = Campushelf.getUser();
+    if (!user || user.role !== 'admin') {
+      alert('Administrator access required.');
+      window.location.href = '/dashboard.html';
+    }
+
+    Campushelf.renderNavbar('admin');
+    Campushelf.renderFooter();
+
+    async function loadAdminStats() {
+      try {
+        const data = await Campushelf.apiFetch('/api/admin/stats');
+        const s = data.stats;
+        document.getElementById('a-students').textContent = s.total_students;
+        document.getElementById('a-listings').textContent = s.total_listings;
+        document.getElementById('a-available').textContent = s.available_items;
+        document.getElementById('a-reserved').textContent = s.reserved_items;
+        document.getElementById('a-completed').textContent = s.completed_exchanges;
+        document.getElementById('a-reports').textContent = s.pending_reports;
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll('[data-atab]').forEach((b) => {
+        const active = b.getAttribute('data-atab') === tab;
+        b.className = active
+          ? 'px-4 py-2 rounded-xl text-xs font-bold bg-[#0F2942] text-white'
+          : 'px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+      });
+      if (tab === 'users') renderUsers();
+      else if (tab === 'items') renderItems();
+      else if (tab === 'reservations') renderReservations();
+      else if (tab === 'reports') renderReports();
+      else if (tab === 'categories') renderCategories();
+      else if (tab === 'activity') renderActivity();
+    }
+
+    async function renderUsers(q = '') {
+      const panel = document.getElementById('admin-panel');
+      try {
+        const data = await Campushelf.apiFetch(`/api/admin/users${q ? '?q=' + encodeURIComponent(q) : ''}`);
+        const users = data.users || [];
+        panel.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 class="text-lg font-bold text-[#0F2942]">Registered Users (${users.length})</h2>
+            <div class="flex gap-2">
+              <input id="admin-user-q" value="${Campushelf.escapeHtml(q)}" placeholder="Search name, USN, email..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs">
+              <button onclick="renderUsers(document.getElementById('admin-user-q').value)" class="btn-navy px-4 py-2 rounded-xl text-xs font-bold">Search</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Name</th><th class="p-3">USN</th><th class="p-3">Email</th>
+                  <th class="p-3">Branch/Sem</th><th class="p-3">Role</th><th class="p-3">Status</th><th class="p-3">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${users
+                  .map(
+                    (u) => `
+                  <tr>
+                    <td class="p-3 font-semibold">${Campushelf.escapeHtml(u.full_name)}</td>
+                    <td class="p-3">${Campushelf.escapeHtml(u.usn)}</td>
+                    <td class="p-3">${Campushelf.escapeHtml(u.email)}</td>
+                    <td class="p-3">${Campushelf.escapeHtml(u.branch)} • Sem ${u.semester}</td>
+                    <td class="p-3 uppercase font-semibold">${u.role}</td>
+                    <td class="p-3">${u.status === 'active' ? '<span class="text-emerald-700 font-bold">Active</span>' : '<span class="text-red-600 font-bold">Suspended</span>'}</td>
+                    <td class="p-3">
+                      ${
+                        u.role === 'admin'
+                          ? '<span class="text-slate-400">Protected</span>'
+                          : u.status === 'active'
+                          ? `<button onclick="setUserStatus(${u.user_id}, 'suspended')" class="px-3 py-1 rounded-lg bg-red-50 text-red-600 font-semibold hover:bg-red-100">Suspend</button>`
+                          : `<button onclick="setUserStatus(${u.user_id}, 'active')" class="px-3 py-1 rounded-lg bg-teal-50 text-teal-700 font-semibold hover:bg-teal-100">Activate</button>`
+                      }
+                    </td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        panel.innerHTML = `<p class="text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function setUserStatus(id, status) {
+      try {
+        const data = await Campushelf.apiFetch(`/api/admin/users/${id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status })
+        });
+        Campushelf.showToast(data.message, 'success');
+        renderUsers(document.getElementById('admin-user-q')?.value || '');
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    async function renderItems() {
+      const panel = document.getElementById('admin-panel');
+      try {
+        const data = await Campushelf.apiFetch('/api/admin/items');
+        const items = data.items || [];
+        panel.innerHTML = `
+          <h2 class="text-lg font-bold text-[#0F2942] mb-4">All Marketplace Listings (${items.length})</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr><th class="p-3">Item</th><th class="p-3">Seller</th><th class="p-3">Type</th><th class="p-3">Price</th><th class="p-3">Status</th><th class="p-3">Action</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${items
+                  .map(
+                    (i) => `
+                  <tr>
+                    <td class="p-3 font-semibold"><a href="/item.html?id=${i.item_id}" class="text-[#0F2942] hover:underline">${Campushelf.escapeHtml(i.item_name)}</a></td>
+                    <td class="p-3">${Campushelf.escapeHtml(i.seller_name)} (${Campushelf.escapeHtml(i.seller_usn)})</td>
+                    <td class="p-3">${Campushelf.escapeHtml(i.listing_type)}</td>
+                    <td class="p-3">₹${i.price}</td>
+                    <td class="p-3">${Campushelf.statusBadge(i.availability_status)}</td>
+                    <td class="p-3"><button onclick="removeItem(${i.item_id})" class="px-3 py-1 rounded-lg bg-red-50 text-red-600 font-semibold hover:bg-red-100">Remove</button></td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        panel.innerHTML = `<p class="text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function removeItem(id) {
+      if (!confirm('Remove this listing from the marketplace?')) return;
+      try {
+        const data = await Campushelf.apiFetch(`/api/admin/items/${id}`, { method: 'DELETE' });
+        Campushelf.showToast(data.message, 'success');
+        loadAdminStats();
+        renderItems();
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    async function renderReservations() {
+      const panel = document.getElementById('admin-panel');
+      try {
+        const data = await Campushelf.apiFetch('/api/admin/reservations');
+        const list = data.reservations || [];
+        panel.innerHTML = `
+          <h2 class="text-lg font-bold text-[#0F2942] mb-4">All Reservation Records (${list.length})</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr><th class="p-3">ID</th><th class="p-3">Item</th><th class="p-3">Buyer</th><th class="p-3">Seller</th><th class="p-3">Status</th><th class="p-3">Date</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list
+                  .map(
+                    (r) => `
+                  <tr>
+                    <td class="p-3">#${r.reservation_id}</td>
+                    <td class="p-3 font-semibold">${Campushelf.escapeHtml(r.item_name)}</td>
+                    <td class="p-3">${Campushelf.escapeHtml(r.buyer_name)} (${Campushelf.escapeHtml(r.buyer_usn)})</td>
+                    <td class="p-3">${Campushelf.escapeHtml(r.seller_name)} (${Campushelf.escapeHtml(r.seller_usn)})</td>
+                    <td class="p-3">${Campushelf.statusBadge(r.status)}</td>
+                    <td class="p-3">${new Date(r.reservation_date).toLocaleDateString()}</td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        panel.innerHTML = `<p class="text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function renderReports() {
+      const panel = document.getElementById('admin-panel');
+      try {
+        const data = await Campushelf.apiFetch('/api/admin/reports');
+        const list = data.reports || [];
+        panel.innerHTML = `
+          <h2 class="text-lg font-bold text-[#0F2942] mb-4">Reported Listings (${list.length})</h2>
+          ${
+            list.length === 0
+              ? '<p class="text-sm text-slate-500">No reports submitted.</p>'
+              : `<div class="space-y-3">${list
+                  .map(
+                    (rp) => `
+                  <div class="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div>
+                      <div class="font-bold text-sm text-[#0F2942]">${Campushelf.escapeHtml(rp.item_name)} <span class="text-slate-400 font-normal">(${rp.status})</span></div>
+                      <div class="text-slate-600 mt-0.5">Reported by ${Campushelf.escapeHtml(rp.reporter_name)} (${Campushelf.escapeHtml(rp.reporter_usn)})</div>
+                      <div class="text-red-700 bg-red-50 px-2.5 py-1 rounded mt-1">Reason: ${Campushelf.escapeHtml(rp.reason)}</div>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                      <button onclick="resolveReport(${rp.report_id}, 'Resolved', true)" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-semibold">Remove Item & Resolve</button>
+                      <button onclick="resolveReport(${rp.report_id}, 'Dismissed', false)" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">Dismiss</button>
+                    </div>
+                  </div>`
+                  )
+                  .join('')}</div>`
+          }
+        `;
+      } catch (err) {
+        panel.innerHTML = `<p class="text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function resolveReport(id, status, remove_item) {
+      try {
+        const data = await Campushelf.apiFetch(`/api/admin/reports/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status, remove_item })
+        });
+        Campushelf.showToast(data.message, 'success');
+        loadAdminStats();
+        renderReports();
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    async function renderCategories() {
+      const panel = document.getElementById('admin-panel');
+      try {
+        const data = await Campushelf.apiFetch('/api/items/categories');
+        const cats = data.categories || [];
+        panel.innerHTML = `
+          <h2 class="text-lg font-bold text-[#0F2942] mb-4">Manage Item Categories</h2>
+          <form id="add-cat-form" class="flex gap-2 mb-5 max-w-md">
+            <input id="new-cat-name" required placeholder="New category name..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+            <button type="submit" class="btn-teal px-4 py-2 rounded-xl text-xs font-bold">Add Category</button>
+          </form>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            ${cats
+              .map(
+                (c) => `
+              <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-800">${Campushelf.escapeHtml(c.name)}</span>
+                <button onclick="deleteCategory(${c.category_id})" class="text-red-600 hover:underline font-semibold">Delete</button>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+        document.getElementById('add-cat-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            await Campushelf.apiFetch('/api/admin/categories', {
+              method: 'POST',
+              body: JSON.stringify({ name: document.getElementById('new-cat-name').value.trim() })
+            });
+            Campushelf.showToast('Category added!', 'success');
+            renderCategories();
+          } catch (err) {
+            Campushelf.showToast(err.message, 'error');
+          }
+        });
+      } catch (err) {
+        panel.innerHTML = `<p class="text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function deleteCategory(id) {
+      try {
+        await Campushelf.apiFetch(`/api/admin/categories/${id}`, { method: 'DELETE' });
+        Campushelf.showToast('Category deleted.', 'info');
+        renderCategories();
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    async function renderActivity() {
+      const panel = document.getElementById('admin-panel');
+      try {
+        const data = await Campushelf.apiFetch('/api/admin/activity');
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+            <div>
+              <h3 class="font-bold text-sm text-[#0F2942] mb-3">Recent Listings</h3>
+              ${(data.recent_items || [])
+                .map(
+                  (i) => `<div class="p-2.5 border-b border-slate-100 flex justify-between"><span>${Campushelf.escapeHtml(i.item_name)} (${i.listing_type})</span>${Campushelf.statusBadge(i.availability_status)}</div>`
+                )
+                .join('')}
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-[#0F2942] mb-3">Recent Reservations</h3>
+              ${(data.recent_reservations || [])
+                .map(
+                  (r) => `<div class="p-2.5 border-b border-slate-100 flex justify-between"><span>${Campushelf.escapeHtml(r.buyer_name)} &rarr; ${Campushelf.escapeHtml(r.item_name)}</span>${Campushelf.statusBadge(r.status)}</div>`
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        panel.innerHTML = `<p class="text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    loadAdminStats();
+    switchAdminTab('users');
+  </script>
+</body>
+</html>

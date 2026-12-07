@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: campus-shelf
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_PATH
+        value: /tmp/campushelf.db
+      - key: UPLOAD_DIR
+        value: /tmp/uploads

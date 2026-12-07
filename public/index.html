@@ -1,0 +1,248 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Shelf — Engineering Academic Asset & Gear Exchange</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-br from-[#0F2942] via-[#153658] to-[#0D9488] text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-teal-200 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+            Share Resources. Save Money. Build Together.
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+            Give Your Academic Essentials a Second Life.
+          </h1>
+
+          <p class="text-slate-200 text-base sm:text-lg max-w-2xl">
+            Buy, sell, rent, reserve, and exchange engineering academic materials within your college campus.
+          </p>
+
+          <!-- Hero Search Bar -->
+          <form id="hero-search-form" class="flex flex-col sm:flex-row gap-2.5 bg-white p-2 rounded-2xl shadow-xl max-w-2xl">
+            <input id="hero-search-input" type="text"
+              placeholder="Search calculators, mini drafters, textbooks, breadboards..."
+              class="flex-1 px-4 py-3 text-slate-800 placeholder-slate-400 text-sm rounded-xl focus:outline-none">
+            <button type="submit" class="btn-teal px-6 py-3 rounded-xl font-semibold text-sm shadow-sm whitespace-nowrap">
+              Search
+            </button>
+          </form>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="/explore.html" class="bg-white text-[#0F2942] hover:bg-slate-100 px-6 py-3 rounded-xl font-bold text-sm shadow transition">
+              Explore Marketplace
+            </a>
+            <a href="/sell.html" class="border border-white/40 hover:bg-white/10 text-white px-6 py-3 rounded-xl font-semibold text-sm transition">
+              + List Your Item
+            </a>
+          </div>
+        </div>
+
+        <!-- Academic Marketplace Illustration -->
+        <div class="lg:col-span-5 hidden sm:flex justify-center">
+          <div class="w-full max-w-md bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-2xl">
+            <svg viewBox="0 0 400 300" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="20" y="20" width="360" height="260" rx="20" fill="#0F2942" fill-opacity="0.65" stroke="#5EEAD4" stroke-opacity="0.3"/>
+              <rect x="44" y="48" width="140" height="95" rx="12" fill="#FFFFFF" fill-opacity="0.12"/>
+              <text x="114" y="96" text-anchor="middle" fill="#2DD4BF" font-size="34" font-weight="bold" font-family="Inter, sans-serif">fx</text>
+              <text x="114" y="124" text-anchor="middle" fill="#E2E8F0" font-size="12" font-family="Inter, sans-serif">Calculators</text>
+
+              <rect x="216" y="48" width="140" height="95" rx="12" fill="#FFFFFF" fill-opacity="0.12"/>
+              <text x="286" y="96" text-anchor="middle" fill="#38BDF8" font-size="34" font-weight="bold" font-family="Inter, sans-serif">∠</text>
+              <text x="286" y="124" text-anchor="middle" fill="#E2E8F0" font-size="12" font-family="Inter, sans-serif">Mini Drafters</text>
+
+              <rect x="44" y="162" width="140" height="95" rx="12" fill="#FFFFFF" fill-opacity="0.12"/>
+              <text x="114" y="210" text-anchor="middle" fill="#5EEAD4" font-size="32" font-weight="bold" font-family="Inter, sans-serif">⚡</text>
+              <text x="114" y="238" text-anchor="middle" fill="#E2E8F0" font-size="12" font-family="Inter, sans-serif">Electronics & Labs</text>
+
+              <rect x="216" y="162" width="140" height="95" rx="12" fill="#14B8A6" fill-opacity="0.25" stroke="#2DD4BF"/>
+              <text x="286" y="210" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="bold" font-family="Inter, sans-serif">FREE / RENT</text>
+              <text x="286" y="238" text-anchor="middle" fill="#CCFBF1" font-size="12" font-family="Inter, sans-serif">Peer-to-Peer Campus</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Recently Added Items -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-[#0F2942]">Recently Added Items</h2>
+          <p class="text-sm text-slate-500">Fresh academic essentials listed by students on campus</p>
+        </div>
+        <a href="/explore.html?sort=newest" class="text-sm font-semibold text-teal-600 hover:text-teal-700">View all &rarr;</a>
+      </div>
+      <div id="recent-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- 2. Popular Engineering Essentials -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-[#0F2942]">Popular Engineering Essentials</h2>
+          <p class="text-sm text-slate-500">Most viewed calculators, lab kits, and reference books</p>
+        </div>
+        <a href="/explore.html?sort=popular" class="text-sm font-semibold text-teal-600 hover:text-teal-700">Explore popular &rarr;</a>
+      </div>
+      <div id="popular-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- 3. Free Donation Items -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-[#0F2942]">Free Donation Items</h2>
+          <p class="text-sm text-slate-500">Generously shared by senior students at zero cost</p>
+        </div>
+        <a href="/explore.html?free_only=true" class="text-sm font-semibold text-teal-600 hover:text-teal-700">See all free items &rarr;</a>
+      </div>
+      <div id="free-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- 4. Items Available for Rent -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-[#0F2942]">Items Available for Rent</h2>
+          <p class="text-sm text-slate-500">Borrow semester gear like drafters and multimeters affordably</p>
+        </div>
+        <a href="/explore.html?listing_type=For+Rent" class="text-sm font-semibold text-teal-600 hover:text-teal-700">Browse rentals &rarr;</a>
+      </div>
+      <div id="rent-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- 5. Browse by Engineering Branch -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+      <div class="mb-6">
+        <h2 class="text-2xl font-extrabold text-[#0F2942]">Browse by Engineering Branch</h2>
+        <p class="text-sm text-slate-500">Find textbooks, lab coats, and gear tailored to your department</p>
+      </div>
+      <div id="branches-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4"></div>
+    </section>
+
+    <!-- 6. How Campus Shelf Works -->
+    <section id="how-it-works" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+      <div class="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 shadow-sm">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942]">How Campus Shelf Works</h2>
+          <p class="text-sm text-slate-500 mt-2">Simple, safe, and verified peer-to-peer exchange right on campus.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 font-extrabold text-lg flex items-center justify-center mx-auto">1</div>
+            <h3 class="font-bold text-lg text-[#0F2942]">List or Search</h3>
+            <p class="text-sm text-slate-600">Register with your student USN, post unused gear in 60 seconds, or filter by branch & semester.</p>
+          </div>
+          <div class="text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 text-[#0F2942] font-extrabold text-lg flex items-center justify-center mx-auto">2</div>
+            <h3 class="font-bold text-lg text-[#0F2942]">Reserve & Connect</h3>
+            <p class="text-sm text-slate-600">Send a reservation request or inquiry. Once the seller approves, pickup details unlock securely.</p>
+          </div>
+          <div class="text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 font-extrabold text-lg flex items-center justify-center mx-auto">3</div>
+            <h3 class="font-bold text-lg text-[#0F2942]">Meet & Handover</h3>
+            <p class="text-sm text-slate-600">Meet at a safe campus spot like the library or department lobby, and confirm handover in your dashboard.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Why Choose Campus Shelf? -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942]">Why Choose Campus Shelf?</h2>
+        <p class="text-sm text-slate-500 mt-1">Built specifically for engineering college students.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="campus-card p-6">
+          <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold mb-3">₹</div>
+          <h3 class="font-bold text-[#0F2942] mb-1">Save Up to 70%</h3>
+          <p class="text-xs text-slate-600">Buy second-hand calculators, drafters, and textbooks at student-friendly prices.</p>
+        </div>
+        <div class="campus-card p-6">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0F2942] flex items-center justify-center font-bold mb-3">✓</div>
+          <h3 class="font-bold text-[#0F2942] mb-1">Verified USN Peers</h3>
+          <p class="text-xs text-slate-600">Every student registers with their USN and college email for trusted campus exchanges.</p>
+        </div>
+        <div class="campus-card p-6">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold mb-3">♻</div>
+          <h3 class="font-bold text-[#0F2942] mb-1">Zero Waste Campus</h3>
+          <p class="text-xs text-slate-600">Donate leftover drawing sheets and lab aprons to juniors instead of throwing them away.</p>
+        </div>
+        <div class="campus-card p-6">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold mb-3">⚡</div>
+          <h3 class="font-bold text-[#0F2942] mb-1">Smart Reservations</h3>
+          <p class="text-xs text-slate-600">Real-time reservation locking prevents double-booking once a seller approves a request.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    Campushelf.renderNavbar('home');
+    Campushelf.renderFooter();
+
+    document.getElementById('hero-search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = document.getElementById('hero-search-input').value.trim();
+      window.location.href = q ? `/explore.html?q=${encodeURIComponent(q)}` : '/explore.html';
+    });
+
+    const branchMeta = [
+      { code: 'CSE', name: 'Computer Science' },
+      { code: 'ISE', name: 'Info Science' },
+      { code: 'ECE', name: 'Electronics & Comm' },
+      { code: 'EEE', name: 'Electrical' },
+      { code: 'ME', name: 'Mechanical' },
+      { code: 'CE', name: 'Civil' }
+    ];
+
+    document.getElementById('branches-grid').innerHTML = branchMeta
+      .map(
+        (b) => `
+      <a href="/explore.html?branch=${encodeURIComponent(b.code)}" class="campus-card p-4 text-center hover:border-teal-500">
+        <div class="text-lg font-extrabold text-[#0F2942]">${b.code}</div>
+        <div class="text-xs text-slate-500 mt-0.5">${b.name}</div>
+      </a>
+    `
+      )
+      .join('');
+
+    async function renderSection(gridId, url, emptyMsg) {
+      const grid = document.getElementById(gridId);
+      try {
+        const data = await Campushelf.apiFetch(url);
+        if (!data.items || data.items.length === 0) {
+          grid.innerHTML = `<div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">${emptyMsg}</div>`;
+          return;
+        }
+        grid.innerHTML = '';
+        data.items.forEach((item) => grid.appendChild(Campushelf.createItemCard(item)));
+      } catch (err) {
+        grid.innerHTML = `<div class="col-span-full text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    renderSection('recent-items-grid', '/api/items?available_only=true&sort=newest&limit=4', 'No items listed yet.');
+    renderSection('popular-items-grid', '/api/items?available_only=true&sort=popular&limit=4', 'No popular items yet.');
+    renderSection('free-items-grid', '/api/items?available_only=true&free_only=true&limit=4', 'No free donations available right now.');
+    renderSection('rent-items-grid', '/api/items?available_only=true&listing_type=For+Rent&limit=4', 'No rental items available right now.');
+  </script>
+</body>
+</html>

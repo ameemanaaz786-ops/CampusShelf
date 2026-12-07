@@ -1,0 +1,154 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reservations — Campus Shelf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942]">My Reservations</h1>
+        <p class="text-sm text-slate-500">Track your pending requests, approved pickups, and completed handovers.</p>
+      </div>
+      <a href="/explore.html" class="btn-navy px-4 py-2.5 rounded-xl text-xs font-bold self-start">Explore More Items</a>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div id="res-tabs" class="flex flex-wrap gap-2 mb-6">
+      <button data-status="All" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0F2942] text-white">All</button>
+      <button data-status="Pending" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Pending</button>
+      <button data-status="Approved" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Approved</button>
+      <button data-status="Rejected" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Rejected</button>
+      <button data-status="Handed Over" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Completed</button>
+      <button data-status="Cancelled" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Cancelled</button>
+    </div>
+
+    <div id="reservations-list" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Loading reservations...</div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if (!Campushelf.requireLoginRedirect()) throw new Error('Redirecting');
+
+    Campushelf.renderNavbar('reservations');
+    Campushelf.renderFooter();
+
+    let activeStatus = 'All';
+
+    document.querySelectorAll('#res-tabs button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeStatus = btn.getAttribute('data-status');
+        document.querySelectorAll('#res-tabs button').forEach((b) => {
+          const isAct = b.getAttribute('data-status') === activeStatus;
+          b.className = isAct
+            ? 'px-4 py-2 rounded-xl text-xs font-bold bg-[#0F2942] text-white'
+            : 'px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50';
+        });
+        loadReservations();
+      });
+    });
+
+    async function loadReservations() {
+      const container = document.getElementById('reservations-list');
+      try {
+        const qs = activeStatus !== 'All' ? `?status=${encodeURIComponent(activeStatus)}` : '';
+        const data = await Campushelf.apiFetch(`/api/reservations/my${qs}`);
+        const list = data.reservations || [];
+
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+              <p class="text-sm text-slate-500 mb-3">No reservations found in "${Campushelf.escapeHtml(activeStatus)}".</p>
+              <a href="/explore.html" class="btn-teal px-5 py-2.5 rounded-xl text-xs font-bold">Browse Marketplace</a>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = list
+          .map((r) => {
+            const img = (r.image_urls && r.image_urls[0]) || '/assets/samples/calc.svg';
+            const canCancel = r.status === 'Pending' || r.status === 'Approved';
+            const canConfirm = r.status === 'Approved';
+            return `
+            <div class="campus-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <img src="${Campushelf.escapeHtml(img)}" class="w-20 h-20 rounded-xl object-cover border border-slate-200 shrink-0" onerror="this.src='/assets/samples/calc.svg'">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <a href="/item.html?id=${r.item_id}" class="font-bold text-base text-[#0F2942] hover:text-teal-600">${Campushelf.escapeHtml(r.item_name)}</a>
+                    ${Campushelf.statusBadge(r.status)}
+                  </div>
+                  <div class="text-xs text-slate-600">
+                    Seller: <strong>${Campushelf.escapeHtml(r.seller_name)}</strong> (${Campushelf.escapeHtml(r.seller_branch)}) •
+                    Requested on ${new Date(r.reservation_date).toLocaleDateString()}
+                  </div>
+                  <div class="text-sm">${Campushelf.formatPrice(r)}</div>
+                  ${
+                    r.status === 'Approved' || r.status === 'Handed Over'
+                      ? `<div class="text-xs text-teal-800 bg-teal-50 px-3 py-1.5 rounded-lg mt-1 inline-block">
+                          Pickup: <strong>${Campushelf.escapeHtml(r.pickup_location)}</strong> • Contact: <strong>${Campushelf.escapeHtml(r.seller_phone || r.seller_email || '')}</strong>
+                        </div>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a href="/item.html?id=${r.item_id}" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">View Details</a>
+                ${
+                  canConfirm
+                    ? `<button onclick="confirmHandover(${r.reservation_id})" class="btn-teal px-4 py-2 rounded-xl text-xs font-bold">Confirm Handover</button>`
+                    : ''
+                }
+                ${
+                  canCancel
+                    ? `<button onclick="cancelReservation(${r.reservation_id})" class="px-3.5 py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold">Cancel Request</button>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+          })
+          .join('');
+      } catch (err) {
+        container.innerHTML = `<div class="text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function cancelReservation(id) {
+      if (!confirm('Cancel this reservation request?')) return;
+      try {
+        const data = await Campushelf.apiFetch(`/api/reservations/${id}/cancel`, { method: 'PATCH' });
+        Campushelf.showToast(data.message, 'info');
+        loadReservations();
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    async function confirmHandover(id) {
+      try {
+        const data = await Campushelf.apiFetch(`/api/reservations/${id}/handover`, { method: 'PATCH' });
+        Campushelf.showToast(data.message, 'success');
+        loadReservations();
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    loadReservations();
+  </script>
+</body>
+</html>

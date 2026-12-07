@@ -1,0 +1,405 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — Campus Shelf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Sidebar Navigation -->
+      <aside class="lg:col-span-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1">
+          <div class="px-3 py-3 border-b border-slate-100 mb-2">
+            <div id="side-name" class="font-bold text-[#0F2942] text-sm">Loading...</div>
+            <div id="side-meta" class="text-xs text-slate-500"></div>
+          </div>
+
+          <button onclick="switchDashTab('overview')" data-dtab="overview" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold bg-teal-50 text-teal-700">Dashboard Overview</button>
+          <button onclick="switchDashTab('listings')" data-dtab="listings" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">My Listings</button>
+          <button onclick="switchDashTab('incoming')" data-dtab="incoming" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between">
+            <span>Incoming Requests</span>
+            <span id="incoming-badge" class="hidden bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+          </button>
+          <a href="/reservations.html" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">My Reservations</a>
+          <button onclick="switchDashTab('sales')" data-dtab="sales" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">My Sales & Purchases</button>
+          <a href="/wishlist.html" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Saved Items</a>
+          <button onclick="switchDashTab('inquiries')" data-dtab="inquiries" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Student Inquiries</button>
+          <a href="/profile.html" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">My Profile / Edit Profile</a>
+          <button onclick="Campushelf.logout('/index.html')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50">Logout</button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <section class="lg:col-span-9 space-y-6">
+        <div class="bg-gradient-to-r from-[#0F2942] to-[#1A3A5C] text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow">
+          <div>
+            <h1 id="welcome-heading" class="text-2xl font-extrabold">Welcome back!</h1>
+            <p class="text-xs sm:text-sm text-slate-200 mt-1">Manage your campus listings, reservation approvals, and academic exchanges.</p>
+          </div>
+          <a href="/sell.html" class="btn-teal px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap self-start sm:self-auto">+ Sell / Donate Item</a>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500 font-medium">Total Listed</div>
+            <div id="stat-total-listed" class="text-2xl font-extrabold text-[#0F2942] mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500 font-medium">Active Listings</div>
+            <div id="stat-active" class="text-2xl font-extrabold text-teal-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500 font-medium">My Active Reservations</div>
+            <div id="stat-reserved" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500 font-medium">Sold / Handed Over</div>
+            <div id="stat-sold" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500 font-medium">Purchased / Acquired</div>
+            <div id="stat-purchased" class="text-2xl font-extrabold text-sky-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500 font-medium">Saved Wishlist</div>
+            <div id="stat-saved" class="text-2xl font-extrabold text-rose-500 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Tab Panels -->
+        <div id="dash-panel" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          Loading...
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if (!Campushelf.requireLoginRedirect()) throw new Error('Redirecting');
+
+    Campushelf.renderNavbar('dashboard');
+    Campushelf.renderFooter();
+
+    const user = Campushelf.getUser();
+    if (user) {
+      document.getElementById('side-name').textContent = user.full_name;
+      document.getElementById('side-meta').textContent = `${user.usn} • ${user.branch} (Sem ${user.semester})`;
+      document.getElementById('welcome-heading').textContent = `Welcome back, ${user.full_name.split(' ')[0]}!`;
+    }
+
+    let dashData = null;
+
+    function switchDashTab(tab) {
+      document.querySelectorAll('[data-dtab]').forEach((btn) => {
+        const active = btn.getAttribute('data-dtab') === tab;
+        btn.className = active
+          ? 'w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold bg-teal-50 text-teal-700 flex items-center justify-between'
+          : 'w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between';
+      });
+
+      if (tab === 'overview') renderOverview();
+      else if (tab === 'listings') renderMyListings();
+      else if (tab === 'incoming') renderIncomingRequests();
+      else if (tab === 'sales') renderSalesAndPurchases();
+      else if (tab === 'inquiries') renderInquiries();
+    }
+
+    async function loadStats() {
+      try {
+        dashData = await Campushelf.apiFetch('/api/users/dashboard');
+        const s = dashData.stats;
+        document.getElementById('stat-total-listed').textContent = s.total_listed;
+        document.getElementById('stat-active').textContent = s.active_listings;
+        document.getElementById('stat-reserved').textContent = s.reserved_by_student;
+        document.getElementById('stat-sold').textContent = s.sold_or_handed_over;
+        document.getElementById('stat-purchased').textContent = s.purchased_or_acquired;
+        document.getElementById('stat-saved').textContent = s.saved_count;
+
+        const badge = document.getElementById('incoming-badge');
+        if (s.pending_incoming > 0) {
+          badge.textContent = s.pending_incoming;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    function renderOverview() {
+      const panel = document.getElementById('dash-panel');
+      const acts = (dashData && dashData.recent_activity) || [];
+      panel.innerHTML = `
+        <h2 class="text-lg font-bold text-[#0F2942] mb-4">Recent Activity</h2>
+        ${
+          acts.length === 0
+            ? '<p class="text-sm text-slate-500">No recent activity yet. List an item or explore the marketplace!</p>'
+            : `<div class="divide-y divide-slate-100">
+                ${acts
+                  .map(
+                    (a) => `
+                  <a href="${Campushelf.escapeHtml(a.link || '#')}" class="block py-3 hover:bg-slate-50 px-2 rounded-lg transition">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm font-semibold text-slate-800">${Campushelf.escapeHtml(a.title || 'Activity')}</span>
+                      <span class="text-[11px] text-slate-400">${new Date(a.created_at).toLocaleDateString()}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-0.5">${Campushelf.escapeHtml(a.message)}</p>
+                  </a>
+                `
+                  )
+                  .join('')}
+              </div>`
+        }
+      `;
+    }
+
+    async function renderMyListings() {
+      const panel = document.getElementById('dash-panel');
+      panel.innerHTML = '<p class="text-sm text-slate-500">Loading your listings...</p>';
+      try {
+        const data = await Campushelf.apiFetch('/api/items/my');
+        const items = data.items || [];
+        if (items.length === 0) {
+          panel.innerHTML = `
+            <div class="text-center py-8">
+              <p class="text-sm text-slate-500 mb-3">You haven't listed any items yet.</p>
+              <a href="/sell.html" class="btn-teal px-5 py-2.5 rounded-xl text-xs font-bold">+ Create Your First Listing</a>
+            </div>
+          `;
+          return;
+        }
+
+        panel.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-[#0F2942]">My Listings (${items.length})</h2>
+            <a href="/sell.html" class="text-xs font-bold text-teal-600 hover:underline">+ Add New</a>
+          </div>
+          <div class="space-y-3">
+            ${items
+              .map((item) => {
+                const img = (item.image_urls && item.image_urls[0]) || '/assets/samples/calc.svg';
+                return `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-slate-200">
+                  <div class="flex items-center gap-3">
+                    <img src="${Campushelf.escapeHtml(img)}" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0">
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <a href="/item.html?id=${item.item_id}" class="font-bold text-sm text-[#0F2942] hover:underline">${Campushelf.escapeHtml(item.item_name)}</a>
+                        ${Campushelf.statusBadge(item.availability_status)}
+                      </div>
+                      <div class="text-xs text-slate-500 mt-0.5">${Campushelf.escapeHtml(item.category)} • ${Campushelf.formatPrice(item)}</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <a href="/sell.html?edit=${item.item_id}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Edit</a>
+                    ${
+                      item.availability_status === 'Available'
+                        ? `<button onclick="setItemStatus(${item.item_id}, 'Unavailable')" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Mark Unavailable</button>`
+                        : item.availability_status === 'Unavailable' || item.availability_status === 'Draft'
+                        ? `<button onclick="setItemStatus(${item.item_id}, 'Available')" class="btn-teal px-3 py-1.5 rounded-lg text-xs font-semibold">${item.availability_status === 'Draft' ? 'Publish' : 'Mark Available'}</button>`
+                        : ''
+                    }
+                    <button onclick="deleteMyItem(${item.item_id})" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100">Delete</button>
+                  </div>
+                </div>
+              `;
+              })
+              .join('')}
+          </div>
+        `;
+      } catch (err) {
+        panel.innerHTML = `<p class="text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function setItemStatus(id, status) {
+      try {
+        const data = await Campushelf.apiFetch(`/api/items/${id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ availability_status: status })
+        });
+        Campushelf.showToast(data.message, 'success');
+        await loadStats();
+        renderMyListings();
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    async function deleteMyItem(id) {
+      if (!confirm('Delete this listing permanently?')) return;
+      try {
+        const data = await Campushelf.apiFetch(`/api/items/${id}`, { method: 'DELETE' });
+        Campushelf.showToast(data.message, 'success');
+        await loadStats();
+        renderMyListings();
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    async function renderIncomingRequests() {
+      const panel = document.getElementById('dash-panel');
+      panel.innerHTML = '<p class="text-sm text-slate-500">Loading incoming reservation requests...</p>';
+      try {
+        const data = await Campushelf.apiFetch('/api/reservations/incoming');
+        const list = data.reservations || [];
+        if (list.length === 0) {
+          panel.innerHTML = '<p class="text-sm text-slate-500 py-6 text-center">No incoming reservation requests yet.</p>';
+          return;
+        }
+
+        panel.innerHTML = `
+          <h2 class="text-lg font-bold text-[#0F2942] mb-4">Incoming Reservation Requests</h2>
+          <div class="space-y-3">
+            ${list
+              .map(
+                (r) => `
+              <div class="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <a href="/item.html?id=${r.item_id}" class="font-bold text-sm text-[#0F2942] hover:underline">${Campushelf.escapeHtml(r.item_name)}</a>
+                    ${Campushelf.statusBadge(r.status)}
+                  </div>
+                  <div class="text-xs text-slate-700">
+                    Requested by <strong>${Campushelf.escapeHtml(r.buyer_name)}</strong> (${Campushelf.escapeHtml(r.buyer_usn)} • ${Campushelf.escapeHtml(r.buyer_branch)} Sem ${r.buyer_semester})
+                  </div>
+                  <div class="text-xs text-slate-500">Contact: ${Campushelf.escapeHtml(r.buyer_email)} ${r.buyer_phone ? '• ' + Campushelf.escapeHtml(r.buyer_phone) : ''}</div>
+                  ${r.note ? `<div class="text-xs italic text-slate-600 bg-slate-50 px-2.5 py-1 rounded-lg">Note: "${Campushelf.escapeHtml(r.note)}"</div>` : ''}
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                  ${
+                    r.status === 'Pending'
+                      ? `
+                    <button onclick="handleReq(${r.reservation_id}, 'approve')" class="btn-teal px-3.5 py-2 rounded-lg text-xs font-bold">Approve</button>
+                    <button onclick="handleReq(${r.reservation_id}, 'reject')" class="px-3.5 py-2 rounded-lg bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">Reject</button>
+                  `
+                      : r.status === 'Approved'
+                      ? `<button onclick="handleReq(${r.reservation_id}, 'handover')" class="btn-navy px-4 py-2 rounded-lg text-xs font-bold">Mark as Handed Over</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+      } catch (err) {
+        panel.innerHTML = `<p class="text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function handleReq(resId, action) {
+      try {
+        const data = await Campushelf.apiFetch(`/api/reservations/${resId}/${action}`, { method: 'PATCH' });
+        Campushelf.showToast(data.message, 'success');
+        await loadStats();
+        renderIncomingRequests();
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    async function renderSalesAndPurchases() {
+      const panel = document.getElementById('dash-panel');
+      panel.innerHTML = '<p class="text-sm text-slate-500">Loading transaction history...</p>';
+      try {
+        const data = await Campushelf.apiFetch('/api/users/profile');
+        const sales = data.sales || [];
+        const purchases = data.purchases || [];
+        panel.innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h2 class="text-lg font-bold text-[#0F2942] mb-3">My Sales & Handed Over Items (${sales.length})</h2>
+              ${
+                sales.length === 0
+                  ? '<p class="text-xs text-slate-500">No completed sales or handovers yet.</p>'
+                  : `<div class="space-y-2">${sales
+                      .map(
+                        (s) => `
+                    <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+                      <div><strong>${Campushelf.escapeHtml(s.item_name)}</strong> handed over to ${Campushelf.escapeHtml(s.buyer_name)} (${Campushelf.escapeHtml(s.buyer_usn)})</div>
+                      <span class="font-bold text-emerald-700">${s.listing_type === 'Free Donation' ? 'FREE' : '₹' + s.price}</span>
+                    </div>`
+                      )
+                      .join('')}</div>`
+              }
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-[#0F2942] mb-3">My Purchases & Acquired Items (${purchases.length})</h2>
+              ${
+                purchases.length === 0
+                  ? '<p class="text-xs text-slate-500">No acquired items yet.</p>'
+                  : `<div class="space-y-2">${purchases
+                      .map(
+                        (p) => `
+                    <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+                      <div><strong>${Campushelf.escapeHtml(p.item_name)}</strong> from ${Campushelf.escapeHtml(p.seller_name)}</div>
+                      <span class="font-bold text-teal-700">${p.listing_type === 'Free Donation' ? 'FREE' : '₹' + p.price}</span>
+                    </div>`
+                      )
+                      .join('')}</div>`
+              }
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        panel.innerHTML = `<p class="text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function renderInquiries() {
+      const panel = document.getElementById('dash-panel');
+      panel.innerHTML = '<p class="text-sm text-slate-500">Loading inquiries...</p>';
+      try {
+        const data = await Campushelf.apiFetch('/api/inquiries');
+        const list = data.inquiries || [];
+        if (list.length === 0) {
+          panel.innerHTML = '<p class="text-sm text-slate-500 py-6 text-center">No student inquiries yet.</p>';
+          return;
+        }
+        panel.innerHTML = `
+          <h2 class="text-lg font-bold text-[#0F2942] mb-4">Student Inquiries</h2>
+          <div class="space-y-3">
+            ${list
+              .map(
+                (q) => `
+              <div class="p-4 rounded-xl border border-slate-200 text-xs space-y-1">
+                <div class="flex items-center justify-between">
+                  <a href="/item.html?id=${q.item_id}" class="font-bold text-sm text-[#0F2942] hover:underline">${Campushelf.escapeHtml(q.item_name)}</a>
+                  <span class="text-slate-400">${new Date(q.created_at).toLocaleString()}</span>
+                </div>
+                <div class="text-slate-500">From: <strong>${Campushelf.escapeHtml(q.sender_name)}</strong> (${Campushelf.escapeHtml(q.sender_email)}) &rarr; To: <strong>${Campushelf.escapeHtml(q.receiver_name)}</strong></div>
+                <p class="text-slate-800 bg-slate-50 p-2.5 rounded-lg mt-1">"${Campushelf.escapeHtml(q.message)}"</p>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+      } catch (err) {
+        panel.innerHTML = `<p class="text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    (async () => {
+      await loadStats();
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      switchDashTab(tabParam || 'overview');
+    })();
+  </script>
+</body>
+</html>

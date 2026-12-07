@@ -1,0 +1,357 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Item Details — Campus Shelf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-5">
+      <a href="/explore.html" class="text-sm font-semibold text-teal-600 hover:underline">&larr; Back to Marketplace</a>
+    </div>
+
+    <div id="item-container" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+      <div class="py-16 text-center text-sm text-slate-500">Loading item details...</div>
+    </div>
+  </main>
+
+  <!-- Contact Seller Modal -->
+  <div id="contact-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-[#0F2942]">Contact Seller</h3>
+        <button onclick="closeModal('contact-modal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form id="contact-form" class="space-y-4">
+        <p class="text-xs text-slate-500">Send a question about condition, pickup timing, or exchange details. The seller will be notified immediately.</p>
+        <textarea id="inquiry-message" rows="4" required placeholder="Hi! Is this item still available? Can we meet near the library?"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('contact-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="btn-teal px-5 py-2 rounded-xl text-xs font-bold">Send Inquiry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Report Listing Modal -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-[#0F2942]">Report Listing</h3>
+        <button onclick="closeModal('report-modal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form id="report-form" class="space-y-4">
+        <textarea id="report-reason" rows="3" required placeholder="Describe why this listing is inappropriate, misleading, or prohibited..."
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('report-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-xl text-xs font-bold">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="footer-root"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    Campushelf.renderNavbar('explore');
+    Campushelf.renderFooter();
+
+    const params = new URLSearchParams(window.location.search);
+    const itemId = params.get('id');
+    let currentItem = null;
+
+    function openModal(id) {
+      if (!Campushelf.getToken()) {
+        Campushelf.showToast('Please log in first to continue.', 'info');
+        setTimeout(() => (window.location.href = `/auth.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`), 800);
+        return;
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function primaryReserveLabel(type) {
+      if (type === 'Free Donation') return 'Request Free Item';
+      if (type === 'For Rent') return 'Request Rental';
+      if (type === 'Exchange') return 'Propose Exchange';
+      return 'Reserve Item';
+    }
+
+    async function loadItem() {
+      const container = document.getElementById('item-container');
+      if (!itemId) {
+        container.innerHTML = '<p class="text-red-600 text-sm">Missing item ID.</p>';
+        return;
+      }
+
+      try {
+        const data = await Campushelf.apiFetch(`/api/items/${itemId}`);
+        const item = data.item;
+        currentItem = item;
+        const user = Campushelf.getUser();
+        const isOwner = user && user.user_id === item.seller_id;
+        const images = item.image_urls && item.image_urls.length > 0 ? item.image_urls : ['/assets/samples/calc.svg'];
+
+        const userRes = item.user_reservation;
+        let actionHtml = '';
+
+        if (isOwner) {
+          actionHtml = `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="text-xs font-bold text-[#0F2942] uppercase tracking-wide">You own this listing</div>
+              <div class="flex flex-wrap gap-2">
+                <a href="/sell.html?edit=${item.item_id}" class="btn-navy px-4 py-2.5 rounded-xl text-xs font-bold">Edit Listing</a>
+                ${
+                  item.availability_status === 'Available'
+                    ? `<button onclick="toggleStatus('Unavailable')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-100">Mark Unavailable</button>`
+                    : item.availability_status === 'Unavailable' || item.availability_status === 'Draft'
+                    ? `<button onclick="toggleStatus('Available')" class="btn-teal px-4 py-2.5 rounded-xl text-xs font-bold">Mark Available</button>`
+                    : ''
+                }
+                <button onclick="deleteListing()" class="px-4 py-2.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold">Delete</button>
+              </div>
+            </div>
+          `;
+        } else if (userRes) {
+          actionHtml = `
+            <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-teal-900">Your Reservation Status</span>
+                ${Campushelf.statusBadge(userRes.status)}
+              </div>
+              <p class="text-xs text-teal-800">
+                ${
+                  userRes.status === 'Pending'
+                    ? 'Waiting for seller approval. You can manage or cancel this request in My Reservations.'
+                    : userRes.status === 'Approved'
+                    ? `Approved! Pickup at: ${Campushelf.escapeHtml(item.pickup_location)}. Contact: ${Campushelf.escapeHtml(item.seller_email || item.seller_phone || '')}`
+                    : 'This item has been handed over.'
+                }
+              </p>
+              <a href="/reservations.html" class="inline-block btn-teal px-4 py-2 rounded-xl text-xs font-bold mt-1">View in My Reservations</a>
+            </div>
+          `;
+        } else if (item.availability_status === 'Available') {
+          actionHtml = `
+            <div class="space-y-3">
+              <textarea id="reserve-note" rows="2" placeholder="Optional note to seller (e.g. preferred campus pickup time)..."
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none"></textarea>
+              <button id="reserve-btn" onclick="reserveItem()" class="btn-teal w-full py-3.5 rounded-xl font-bold text-sm shadow-sm">
+                ${primaryReserveLabel(item.listing_type)}
+              </button>
+            </div>
+          `;
+        } else {
+          actionHtml = `
+            <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-600 text-center">
+              This item is currently ${Campushelf.escapeHtml(item.availability_status)} and cannot be reserved.
+            </div>
+          `;
+        }
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Image Gallery -->
+            <div class="lg:col-span-6 space-y-3">
+              <div class="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+                <img id="main-item-img" src="${Campushelf.escapeHtml(images[0])}" alt="${Campushelf.escapeHtml(item.item_name)}"
+                  class="w-full h-full object-cover" onerror="this.src='/assets/samples/calc.svg'">
+              </div>
+              ${
+                images.length > 1
+                  ? `<div class="flex gap-2 overflow-x-auto pb-1">
+                      ${images
+                        .map(
+                          (u, i) => `
+                        <button type="button" onclick="document.getElementById('main-item-img').src='${Campushelf.escapeHtml(u)}'"
+                          class="w-20 h-16 rounded-xl overflow-hidden border-2 border-slate-200 hover:border-teal-500 shrink-0">
+                          <img src="${Campushelf.escapeHtml(u)}" class="w-full h-full object-cover">
+                        </button>
+                      `
+                        )
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+            </div>
+
+            <!-- Item Details -->
+            <div class="lg:col-span-6 space-y-5">
+              <div class="flex flex-wrap items-center gap-2">
+                ${Campushelf.listingTypeBadge(item.listing_type)}
+                ${Campushelf.statusBadge(item.availability_status)}
+                <span class="text-xs font-medium text-slate-500 ml-auto">${item.views} views</span>
+              </div>
+
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F2942]">${Campushelf.escapeHtml(item.item_name)}</h1>
+                <div class="mt-2 text-2xl">${Campushelf.formatPrice(item)}</div>
+                ${
+                  item.listing_type === 'Exchange' && item.exchange_preference
+                    ? `<p class="mt-1 text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg inline-block">Looking for: ${Campushelf.escapeHtml(item.exchange_preference)}</p>`
+                    : ''
+                }
+              </div>
+
+              <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${Campushelf.escapeHtml(item.description)}</p>
+
+              <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div><span class="text-slate-500 block">Category</span><strong class="text-slate-800">${Campushelf.escapeHtml(item.category)}</strong></div>
+                <div><span class="text-slate-500 block">Condition</span><strong class="text-slate-800">${Campushelf.escapeHtml(item.condition)}</strong></div>
+                <div><span class="text-slate-500 block">Branch & Semester</span><strong class="text-slate-800">${Campushelf.escapeHtml(item.branch)} • Sem ${Campushelf.escapeHtml(item.semester)}</strong></div>
+                <div><span class="text-slate-500 block">Pickup Location</span><strong class="text-slate-800">${Campushelf.escapeHtml(item.pickup_location)}</strong></div>
+              </div>
+
+              <!-- Seller Box -->
+              <div class="flex items-center justify-between p-4 rounded-2xl border border-slate-200">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-[#0F2942] text-white font-bold flex items-center justify-center">
+                    ${Campushelf.escapeHtml((item.seller_name || 'S').charAt(0).toUpperCase())}
+                  </div>
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">${Campushelf.escapeHtml(item.seller_name)}</div>
+                    <div class="text-xs text-slate-500">${Campushelf.escapeHtml(item.seller_branch)} • Sem ${Campushelf.escapeHtml(item.seller_semester)} • ${Campushelf.escapeHtml(item.seller_usn || '')}</div>
+                  </div>
+                </div>
+                ${
+                  !isOwner
+                    ? `<button onclick="openModal('contact-modal')" class="btn-navy px-4 py-2 rounded-xl text-xs font-semibold">Contact Seller</button>`
+                    : ''
+                }
+              </div>
+
+              ${actionHtml}
+
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <button id="detail-wishlist-btn" onclick="toggleWishlist()" class="flex items-center gap-1.5 text-xs font-semibold ${item.in_wishlist ? 'text-rose-600' : 'text-slate-600 hover:text-rose-600'}">
+                  <span>${item.in_wishlist ? '♥ Saved in Wishlist' : '♡ Add to Wishlist'}</span>
+                </button>
+                ${
+                  !isOwner
+                    ? `<button onclick="openModal('report-modal')" class="text-xs font-semibold text-slate-500 hover:text-red-600">⚑ Report Listing</button>`
+                    : ''
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="py-12 text-center text-sm text-red-600">${Campushelf.escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function reserveItem() {
+      if (!Campushelf.getToken()) {
+        Campushelf.showToast('Please log in to reserve items.', 'info');
+        setTimeout(() => (window.location.href = `/auth.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`), 800);
+        return;
+      }
+      const note = document.getElementById('reserve-note')?.value.trim() || '';
+      try {
+        const data = await Campushelf.apiFetch('/api/reservations', {
+          method: 'POST',
+          body: JSON.stringify({ item_id: Number(itemId), note })
+        });
+        Campushelf.showToast(data.message, 'success');
+        loadItem();
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    async function toggleWishlist() {
+      if (!Campushelf.getToken()) {
+        Campushelf.showToast('Please log in to save items.', 'info');
+        return;
+      }
+      try {
+        if (currentItem.in_wishlist) {
+          await Campushelf.apiFetch(`/api/wishlist/${itemId}`, { method: 'DELETE' });
+          currentItem.in_wishlist = false;
+          Campushelf.showToast('Removed from wishlist.', 'info');
+        } else {
+          await Campushelf.apiFetch(`/api/wishlist/${itemId}`, { method: 'POST' });
+          currentItem.in_wishlist = true;
+          Campushelf.showToast('Added to wishlist!', 'success');
+        }
+        loadItem();
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    async function toggleStatus(status) {
+      try {
+        const data = await Campushelf.apiFetch(`/api/items/${itemId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ availability_status: status })
+        });
+        Campushelf.showToast(data.message, 'success');
+        loadItem();
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    async function deleteListing() {
+      if (!confirm('Are you sure you want to permanently delete this listing?')) return;
+      try {
+        const data = await Campushelf.apiFetch(`/api/items/${itemId}`, { method: 'DELETE' });
+        Campushelf.showToast(data.message, 'success');
+        setTimeout(() => (window.location.href = '/dashboard.html?tab=listings'), 700);
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    }
+
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const data = await Campushelf.apiFetch('/api/inquiries', {
+          method: 'POST',
+          body: JSON.stringify({
+            item_id: Number(itemId),
+            message: document.getElementById('inquiry-message').value.trim()
+          })
+        });
+        Campushelf.showToast(data.message, 'success');
+        document.getElementById('inquiry-message').value = '';
+        closeModal('contact-modal');
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('report-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const data = await Campushelf.apiFetch('/api/inquiries/report', {
+          method: 'POST',
+          body: JSON.stringify({
+            item_id: Number(itemId),
+            reason: document.getElementById('report-reason').value.trim()
+          })
+        });
+        Campushelf.showToast(data.message, 'success');
+        document.getElementById('report-reason').value = '';
+        closeModal('report-modal');
+      } catch (err) {
+        Campushelf.showToast(err.message, 'error');
+      }
+    });
+
+    loadItem();
+  </script>
+</body>
+</html>
